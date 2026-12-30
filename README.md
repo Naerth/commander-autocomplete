@@ -157,19 +157,47 @@ $ example ls<TAB>
 
 ## Autocomplete in a terminal
 
-To use autocomplete in a terminal:
+Every program gets a `completions` sub-command that prints the bash completion script. Nothing is written on disk: you choose where the script goes.
 
 ```bash
-$ example --setup
-source ~/.bashrc
+$ example completions
 ```
 
-To disable autocomplete:
+### Recommended: bash-completion directory
+
+With [bash-completion](https://github.com/scop/bash-completion) v2, the script is loaded on the first `<TAB>` on your command. Nothing runs when the shell starts and `.bashrc` is left untouched.
 
 ```bash
-$ example --cleanup
-source ~/.bashrc
+$ mkdir -p ~/.local/share/bash-completion/completions
+$ example completions > ~/.local/share/bash-completion/completions/example
 ```
+
+To disable autocomplete, delete that file.
+
+### Alternative: eval in .bashrc
+
+Add this line to your `.bashrc`. It runs your CLI once every time a shell starts.
+
+```bash
+eval "$(example completions)"
+```
+
+### Renaming the sub-command
+
+The name of the sub-command can be changed. A sub-command of your program with the same name always takes precedence.
+
+```typescript
+program.completionsCommand("completion");
+// $ example completion
+```
+
+### Deprecated: --setup / --cleanup
+
+> **Deprecated:** `--setup`, `--cleanup` and the former hidden `completion` sub-command still work but will be removed in the next major version. Use `completions` instead.
+
+`--setup` writes the script to `~/.autocomplete/` and sources it from `.bashrc`; `--cleanup` reverts it. Both print a deprecation warning.
+
+To migrate, run `example --cleanup`, then install the script with `example completions` as described above.
 
 ## Limitations
 

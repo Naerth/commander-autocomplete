@@ -68,7 +68,7 @@ describeWithBash('generated bash completion script', () => {
     it('passes the words after "--" and never executes suggestions', () => {
         const reply = complete([binName, '--help', '']);
 
-        expect(receivedArgs()).toEqual(['completion', '--', binName, '--help', '']);
+        expect(receivedArgs()).toEqual(['__complete', '--', binName, '--help', '']);
         expect(reply).toHaveLength(5);
         expect(reply).toContain('alpha');
         expect(reply).toContain('beta');
@@ -85,7 +85,7 @@ describeWithBash('generated bash completion script', () => {
 
     it('only sends the words up to the cursor', () => {
         expect(complete([binName, 'al', 'after-cursor'], 1)).toEqual(['alpha']);
-        expect(receivedArgs()).toEqual(['completion', '--', binName, 'al']);
+        expect(receivedArgs()).toEqual(['__complete', '--', binName, 'al']);
     });
 
     it('registers the completion function for the binary', () => {
