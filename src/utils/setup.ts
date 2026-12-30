@@ -30,6 +30,7 @@ complete -o bashdefault -o default -F _${bin_name}_completion ${bin_name}
 
 /**
  * Create and write autocomplete file, and source it from .bashrc
+ * @deprecated print the script with the completions command instead of writing it on disk.
  * @param bin_name name of binary
  * @throws {Error} If the binary name is invalid
  */

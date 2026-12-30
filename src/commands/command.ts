@@ -9,8 +9,8 @@ import { generateBashTemplate, setupBash } from '../utils/setup.js';
 import { validateBinName } from '../utils/helpers.js';
 import { autocomplete } from './autocomplete.js';
 
-const setupOption = new Option("--setup", "setup completion mode");
-const cleanupOption = new Option("--cleanup", "cleanup completion mode");
+const setupOption = new Option("--setup", "(deprecated) setup completion mode, use the completions command instead");
+const cleanupOption = new Option("--cleanup", "(deprecated) cleanup completion mode");
 setupOption.hidden = true;
 cleanupOption.hidden = true;
 
@@ -22,6 +22,8 @@ const COMPLETE_COMMAND = "__complete";
 /**
  * Former name of the hidden sub-command, still called by completion scripts
  * installed with an older version.
+ * No warning is printed for it: bash calls it on every <TAB>, a message would garble the prompt.
+ * @deprecated replaced by {@link COMPLETE_COMMAND}, will be removed in the next major version.
  */
 const LEGACY_COMPLETE_COMMAND = "completion";
 
@@ -141,11 +143,13 @@ export class Command extends CommanderCommand {
     /**
      * Sets up the autocomplete for the program.
      * @internal
+     * @deprecated `--setup` is replaced by the completions command.
      * @throws {Error} Throws an error if the name is not provided or invalid.
      */
     private setup() {
         if (!this.name())
             throw new Error("Command name is required to enable autocomplete");
+        console.warn(`--setup is deprecated and will be removed in the next major version, use "${this.name()} ${this.completionsCommandName}" instead.`);
         setupBash(this.name());
         process.exit(0);
     }
@@ -153,11 +157,13 @@ export class Command extends CommanderCommand {
     /**
      * Cleans up the autocomplete for the program.
      * @internal
+     * @deprecated `--cleanup` only reverts what the deprecated `--setup` did.
      * @throws {Error} Throws an error if the name is not provided or invalid.
      */
     private cleanup() {
         if (!this.name())
             throw new Error("Command name is required to enable autocomplete");
+        console.warn('--cleanup is deprecated and will be removed in the next major version.');
         cleanUpBash(this.name());
         process.exit(0);
     }

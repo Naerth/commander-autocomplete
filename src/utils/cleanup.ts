@@ -3,6 +3,7 @@ import { getBashrcFile, getAutocompleteFile, getCompletionBlock, backupBashRc, v
 
 /**
  * Cleans up bash autocomplete configuration for a binary
+ * @deprecated only reverts what the deprecated `setupBash` did.
  * @param bin_name name of binary
  * @param backup whether to backup .bashrc before modifying it
  * @throws {Error} If the binary name is invalid

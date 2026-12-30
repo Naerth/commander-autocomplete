@@ -42,6 +42,7 @@ const createProgram = () => {
 describe('__complete sub-command', () => {
     let log: MockInstance;
     let stdout: MockInstance;
+    let stderr: MockInstance;
 
     /**
      * Run `example __complete ...args` and return the printed suggestions
@@ -55,6 +56,7 @@ describe('__complete sub-command', () => {
         vi.clearAllMocks();
         log = vi.spyOn(console, 'log').mockImplementation(() => { });
         stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+        stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
         vi.spyOn(process, 'exit').mockImplementation((code) => {
             throw new Error(`process.exit(${code}) called`);
         });
@@ -127,6 +129,8 @@ describe('__complete sub-command', () => {
         log.mockClear();
         await createProgram().parseAsync(['node', 'example', 'completion', 'example', 'hello', '--help', '']);
         expect(log).toHaveBeenCalledWith('--debug\n-d\nworld');
+        // bash calls it on every <TAB>: a deprecation message would garble the prompt
+        expect(stderr).not.toHaveBeenCalled();
     });
 
     it('suggests the supported shells of the completions sub-command', async () => {
@@ -187,9 +191,13 @@ describe('__complete sub-command', () => {
     });
 
     it('still runs setup and cleanup outside of completion', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => { });
         expect(() => createProgram().parse(['node', 'example', '--setup'])).toThrow('process.exit(0) called');
         expect(setupBash).toHaveBeenCalledWith('example');
+        expect(warn).toHaveBeenLastCalledWith(expect.stringContaining('--setup is deprecated'));
+        expect(warn).toHaveBeenLastCalledWith(expect.stringContaining('"example completions"'));
         expect(() => createProgram().parse(['node', 'example', '--cleanup'])).toThrow('process.exit(0) called');
         expect(cleanUpBash).toHaveBeenCalledWith('example');
+        expect(warn).toHaveBeenLastCalledWith(expect.stringContaining('--cleanup is deprecated'));
     });
 });

@@ -191,14 +191,13 @@ program.completionsCommand("completion");
 // $ example completion
 ```
 
-### Legacy: --setup / --cleanup
+### Deprecated: --setup / --cleanup
 
-`--setup` and `--cleanup` are kept for backward compatibility. `--setup` writes the script to `~/.autocomplete/` and sources it from `.bashrc`; `--cleanup` reverts it.
+> **Deprecated:** `--setup`, `--cleanup` and the former hidden `completion` sub-command still work but will be removed in the next major version. Use `completions` instead.
 
-```bash
-$ example --setup
-$ source ~/.bashrc
-```
+`--setup` writes the script to `~/.autocomplete/` and sources it from `.bashrc`; `--cleanup` reverts it. Both print a deprecation warning.
+
+To migrate, run `example --cleanup`, then install the script with `example completions` as described above.
 
 ## Limitations
 
