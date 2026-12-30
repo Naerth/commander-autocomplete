@@ -1,3 +1,4 @@
+import type { MockedFunction } from 'vitest';
 import { getAvailableCommandAvailableSuggestions } from './get-available-suggestions';
 import { getAvailableOptions } from './get-available-options';
 import { getAvailableArgumentsChoices } from './get-available-arguments-choices';
@@ -5,19 +6,19 @@ import { getAvailableCommands } from './get-available-commands';
 import { Command } from './command';
 
 // Mock dependencies
-jest.mock('./get-available-options');
-jest.mock('./get-available-arguments-choices');
-jest.mock('./get-available-commands');
+vi.mock('./get-available-options');
+vi.mock('./get-available-arguments-choices');
+vi.mock('./get-available-commands');
 
-const mockedGetAvailableOptions = getAvailableOptions as jest.MockedFunction<typeof getAvailableOptions>;
-const mockedGetAvailableArgumentsChoices = getAvailableArgumentsChoices as jest.MockedFunction<typeof getAvailableArgumentsChoices>;
-const mockedGetAvailableCommands = getAvailableCommands as jest.MockedFunction<typeof getAvailableCommands>;
+const mockedGetAvailableOptions = getAvailableOptions as MockedFunction<typeof getAvailableOptions>;
+const mockedGetAvailableArgumentsChoices = getAvailableArgumentsChoices as MockedFunction<typeof getAvailableArgumentsChoices>;
+const mockedGetAvailableCommands = getAvailableCommands as MockedFunction<typeof getAvailableCommands>;
 
 describe('getAvailableCommandAvailableSuggestions', () => {
     const mockCommand: Command = new Command('root');
 
     beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('returns combined suggestions from commands, options, and argument choices', () => {

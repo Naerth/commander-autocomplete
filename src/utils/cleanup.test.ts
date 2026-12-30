@@ -16,12 +16,12 @@ describe('cleanUpBash', () => {
         bashrc = path.join(home, '.bashrc');
         completionFile = path.join(home, '.autocomplete', binName);
         fs.mkdirSync(path.dirname(completionFile));
-        jest.spyOn(os, 'homedir').mockReturnValue(home);
-        jest.spyOn(console, 'log').mockImplementation(() => { });
+        vi.spyOn(os, 'homedir').mockReturnValue(home);
+        vi.spyOn(console, 'log').mockImplementation(() => { });
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        vi.restoreAllMocks();
         fs.rmSync(home, { recursive: true, force: true });
     });
 
@@ -57,7 +57,7 @@ describe('cleanUpBash', () => {
 
     it('should keep .bashrc intact and not back it up when there is nothing to remove', () => {
         fs.writeFileSync(bashrc, 'some content\n');
-        const write = jest.spyOn(fs, 'writeFileSync');
+        const write = vi.spyOn(fs, 'writeFileSync');
 
         cleanUpBash(binName);
 

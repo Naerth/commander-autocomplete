@@ -1,4 +1,3 @@
-import { jest } from '@jest/globals';
 import { Command } from './command.js';
 import { setupBash } from '../utils/setup.js';
 import { cleanUpBash } from '../utils/cleanup.js';
@@ -6,18 +5,18 @@ import type { AutocompleteHandler } from '../types.js';
 import { Command as CommanderCommand } from 'commander';
 import * as autocompleteModule from './autocomplete.js';
 
-jest.mock('../../src/utils/setup');
-jest.mock('../../src/utils/cleanup');
+vi.mock('../../src/utils/setup');
+vi.mock('../../src/utils/cleanup');
 
 describe('Command', () => {
     beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     test('should set autocomplete handler and call it in complete()', async () => {
         const cmd = new Command('test');
 
-        const handler = jest.fn<AutocompleteHandler>(() => (['foo', 'bar']));
+        const handler = vi.fn<AutocompleteHandler>(() => (['foo', 'bar']));
         cmd.autocomplete(handler);
 
         const result = await cmd.complete({ allWords: [], lastWord: '' });
@@ -38,7 +37,7 @@ describe('Command', () => {
     });
 
     test('should add hidden setup/cleanup options and call setupBash on --setup', () => {
-        const mockExit = jest.spyOn(process, 'exit').mockImplementation(() => {
+        const mockExit = vi.spyOn(process, 'exit').mockImplementation(() => {
             throw new Error('process.exit called');
         });
 
@@ -52,7 +51,7 @@ describe('Command', () => {
     });
 
     test('should call cleanUpBash on --cleanup', () => {
-        const mockExit = jest.spyOn(process, 'exit').mockImplementation(() => {
+        const mockExit = vi.spyOn(process, 'exit').mockImplementation(() => {
             throw new Error('process.exit called');
         });
 
@@ -82,8 +81,8 @@ describe('Command', () => {
     test('should not add duplicate options when parse is called multiple times', () => {
         const cmd = new Command('foo');
 
-        jest.spyOn(process, 'exit').mockImplementation(() => (null as never));
-        jest.spyOn(CommanderCommand.prototype, 'parse').mockImplementation(() => cmd);
+        vi.spyOn(process, 'exit').mockImplementation(() => (null as never));
+        vi.spyOn(CommanderCommand.prototype, 'parse').mockImplementation(() => cmd);
 
         // Parse twice
         cmd.parse(['node', 'foo']);
@@ -98,10 +97,10 @@ describe('Command', () => {
 
     test('parseAsync should call enableAutocomplete and then parseAsync', async () => {
         const cmd = new Command('foo');
-        const spy = jest.spyOn(Command.prototype as any, 'enableAutocomplete');
+        const spy = vi.spyOn(Command.prototype as any, 'enableAutocomplete');
 
-        jest.spyOn(process, 'exit').mockImplementation(() => (null as never));
-        jest
+        vi.spyOn(process, 'exit').mockImplementation(() => (null as never));
+        vi
             .spyOn(CommanderCommand.prototype, 'parseAsync')
             .mockImplementation(async () => cmd); // Mock parseAsync to return this command
 
@@ -112,10 +111,10 @@ describe('Command', () => {
 
     test('parse should call enableAutocomplete and then parse', async () => {
         const cmd = new Command('foo');
-        const spy = jest.spyOn(Command.prototype as any, 'enableAutocomplete');
+        const spy = vi.spyOn(Command.prototype as any, 'enableAutocomplete');
 
-        jest.spyOn(process, 'exit').mockImplementation(() => (null as never));
-        jest
+        vi.spyOn(process, 'exit').mockImplementation(() => (null as never));
+        vi
             .spyOn(CommanderCommand.prototype, 'parse')
             .mockImplementation(() => cmd); // Mock parseAsync to return this command
 

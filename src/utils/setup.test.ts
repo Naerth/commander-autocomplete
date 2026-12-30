@@ -15,12 +15,12 @@ describe('setupBash', () => {
         home = fs.mkdtempSync(path.join(os.tmpdir(), 'setup-test-'));
         bashrc = path.join(home, '.bashrc');
         completionFile = path.join(home, '.autocomplete', binName);
-        jest.spyOn(os, 'homedir').mockReturnValue(home);
-        jest.spyOn(console, 'log').mockImplementation(() => { });
+        vi.spyOn(os, 'homedir').mockReturnValue(home);
+        vi.spyOn(console, 'log').mockImplementation(() => { });
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        vi.restoreAllMocks();
         fs.rmSync(home, { recursive: true, force: true });
     });
 

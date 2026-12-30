@@ -45,8 +45,8 @@ describeWithBash('generated bash completion script', () => {
         argsFile = path.join(home, 'args');
         pwnedFile = path.join(home, 'pwned');
 
-        jest.spyOn(os, 'homedir').mockReturnValue(home);
-        jest.spyOn(console, 'log').mockImplementation(() => { });
+        vi.spyOn(os, 'homedir').mockReturnValue(home);
+        vi.spyOn(console, 'log').mockImplementation(() => { });
         setupBash(binName);
 
         // Fake binary: records its arguments and prints hostile suggestions
@@ -61,7 +61,7 @@ describeWithBash('generated bash completion script', () => {
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        vi.restoreAllMocks();
         fs.rmSync(home, { recursive: true, force: true });
     });
 
