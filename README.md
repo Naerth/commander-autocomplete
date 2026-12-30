@@ -157,18 +157,47 @@ $ example ls<TAB>
 
 ## Autocomplete in a terminal
 
-To use autocomplete in a terminal:
+Every program gets a `completions` sub-command that prints the bash completion script. Nothing is written on disk: you choose where the script goes.
+
+```bash
+$ example completions
+```
+
+### Recommended: bash-completion directory
+
+With [bash-completion](https://github.com/scop/bash-completion) v2, the script is loaded on the first `<TAB>` on your command. Nothing runs when the shell starts and `.bashrc` is left untouched.
+
+```bash
+$ mkdir -p ~/.local/share/bash-completion/completions
+$ example completions > ~/.local/share/bash-completion/completions/example
+```
+
+To disable autocomplete, delete that file.
+
+### Alternative: eval in .bashrc
+
+Add this line to your `.bashrc`. It runs your CLI once every time a shell starts.
+
+```bash
+eval "$(example completions)"
+```
+
+### Renaming the sub-command
+
+The name of the sub-command can be changed. A sub-command of your program with the same name always takes precedence.
+
+```typescript
+program.completionsCommand("completion");
+// $ example completion
+```
+
+### Legacy: --setup / --cleanup
+
+`--setup` and `--cleanup` are kept for backward compatibility. `--setup` writes the script to `~/.autocomplete/` and sources it from `.bashrc`; `--cleanup` reverts it.
 
 ```bash
 $ example --setup
-source ~/.bashrc
-```
-
-To disable autocomplete:
-
-```bash
-$ example --cleanup
-source ~/.bashrc
+$ source ~/.bashrc
 ```
 
 ## Limitations

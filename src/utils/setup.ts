@@ -22,7 +22,7 @@ _${bin_name}_completion() {
         if [[ -n "$suggestion" && "$suggestion" == "$cur"* ]]; then
             COMPREPLY+=("$(printf '%q' "$suggestion")")
         fi
-    done < <(${bin_name} completion -- "\${COMP_WORDS[@]:0:COMP_CWORD+1}" 2>/dev/null)
+    done < <(${bin_name} __complete -- "\${COMP_WORDS[@]:0:COMP_CWORD+1}" 2>/dev/null)
 }
 
 complete -o bashdefault -o default -F _${bin_name}_completion ${bin_name}

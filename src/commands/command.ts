@@ -2,10 +2,11 @@
  * Extend Command class from Commander
  * Add onAutocomplete option
  */
-import { Command as CommanderCommand, Option, ParseOptions } from "commander";
+import { Argument, Command as CommanderCommand, Option, ParseOptions } from "commander";
 import { AutocompleteHandler, AutocompleteHandlerProps } from "../types.js";
 import { cleanUpBash } from '../utils/cleanup.js';
-import { setupBash } from '../utils/setup.js';
+import { generateBashTemplate, setupBash } from '../utils/setup.js';
+import { validateBinName } from '../utils/helpers.js';
 import { autocomplete } from './autocomplete.js';
 
 const setupOption = new Option("--setup", "setup completion mode");
@@ -16,7 +17,20 @@ cleanupOption.hidden = true;
 /**
  * Name of the hidden sub-command called by the shell to get suggestions.
  */
-const COMPLETION_COMMAND = "completion";
+const COMPLETE_COMMAND = "__complete";
+
+/**
+ * Former name of the hidden sub-command, still called by completion scripts
+ * installed with an older version.
+ */
+const LEGACY_COMPLETE_COMMAND = "completion";
+
+/**
+ * Default name of the visible sub-command printing the shell completion script.
+ */
+const DEFAULT_COMPLETIONS_COMMAND = "completions";
+
+const SUPPORTED_SHELLS = ["bash"];
 
 
 export class Command extends CommanderCommand {
@@ -48,6 +62,12 @@ export class Command extends CommanderCommand {
     private autocompleteEnabled: boolean = false;
 
     /**
+     * Name of the sub-command printing the shell completion script.
+     * @internal
+     */
+    private completionsCommandName: string = DEFAULT_COMPLETIONS_COMMAND;
+
+    /**
      * Gets the hidden status of the command.
      * @returns {boolean} The hidden status of the command.
      */
@@ -67,6 +87,21 @@ export class Command extends CommanderCommand {
      */
     public autocomplete(autocompleteHandler: AutocompleteHandler): Command {
         this.autocompleteHandler = autocompleteHandler;
+        return this;
+    }
+
+    /**
+     * Renames the sub-command printing the shell completion script (`completions` by default).
+     * Must be called on the root program, before `parse()` / `parseAsync()`.
+     * @param name - The name of the sub-command.
+     * @returns The `Command` object to allow for method chaining.
+     *
+     * @example
+     *  program.completionsCommand("completion");
+     *  // $ example completion bash
+     */
+    public completionsCommand(name: string): this {
+        this.completionsCommandName = name;
         return this;
     }
 
@@ -137,7 +172,11 @@ export class Command extends CommanderCommand {
     private enableAutocomplete(argv?: readonly string[] | undefined, options?: ParseOptions | undefined): string[] | undefined {
 
         const userArgs = super._prepareUserArgs(argv, options);
-        const isCompletion = userArgs[0] === COMPLETION_COMMAND;
+        const completionsCommandName = this.completionsCommandName;
+
+        // Completion scripts installed with an older version call `completion`
+        const isCompletion = userArgs[0] === COMPLETE_COMMAND
+            || (userArgs[0] === LEGACY_COMPLETE_COMMAND && completionsCommandName !== LEGACY_COMPLETE_COMMAND);
 
         // Prevent duplicate initialization
         if (!this.autocompleteEnabled) {
@@ -147,7 +186,7 @@ export class Command extends CommanderCommand {
             this.addOption(cleanupOption);
 
             this
-                .command(COMPLETION_COMMAND, { hidden: true })
+                .command(COMPLETE_COMMAND, { hidden: true })
                 .helpOption(false)
                 .allowUnknownOption(true)
                 .allowExcessArguments(true)
@@ -156,12 +195,27 @@ export class Command extends CommanderCommand {
                     // One suggestion per line, so that suggestions can contain spaces
                     if (words) console.log(words.join("\n"));
                 });
+
+            // A sub-command of the program with the same name always wins
+            const alreadyDefined = this.commands.some(cmd =>
+                cmd.name() === completionsCommandName || cmd.aliases().includes(completionsCommandName));
+
+            if (!alreadyDefined) {
+                this
+                    .command(completionsCommandName)
+                    .description("print the shell completion script")
+                    .addArgument(new Argument("[shell]", "shell to generate the script for").choices(SUPPORTED_SHELLS).default("bash"))
+                    .action(() => {
+                        validateBinName(this.name());
+                        console.log(generateBashTemplate(this.name()).trim());
+                    });
+            }
         }
 
         if (isCompletion) {
             const words = userArgs.slice(1);
             if (words[0] === '--') words.shift();
-            return [COMPLETION_COMMAND, '--', ...words];
+            return [COMPLETE_COMMAND, '--', ...words];
         }
 
         if (userArgs.includes(`--${setupOption.name()}`))
