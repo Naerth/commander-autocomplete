@@ -2,13 +2,14 @@
  * End-to-end tests of the `completion` sub-command:
  * the words go through the real Commander.js parsing, like when bash calls the binary.
  */
+import type { MockInstance } from 'vitest';
 import { Option } from 'commander';
 import { Command } from './command.js';
 import { setupBash } from '../utils/setup.js';
 import { cleanUpBash } from '../utils/cleanup.js';
 
-jest.mock('../utils/setup');
-jest.mock('../utils/cleanup');
+vi.mock('../utils/setup');
+vi.mock('../utils/cleanup');
 
 const createProgram = () => {
     const program = new Command();
@@ -35,8 +36,8 @@ const createProgram = () => {
 };
 
 describe('completion sub-command', () => {
-    let log: jest.SpyInstance;
-    let stdout: jest.SpyInstance;
+    let log: MockInstance;
+    let stdout: MockInstance;
 
     /**
      * Run `example completion ...args` and return the printed suggestions
@@ -47,16 +48,16 @@ describe('completion sub-command', () => {
     };
 
     beforeEach(() => {
-        jest.clearAllMocks();
-        log = jest.spyOn(console, 'log').mockImplementation(() => { });
-        stdout = jest.spyOn(process.stdout, 'write').mockImplementation(() => true);
-        jest.spyOn(process, 'exit').mockImplementation((code) => {
+        vi.clearAllMocks();
+        log = vi.spyOn(console, 'log').mockImplementation(() => { });
+        stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+        vi.spyOn(process, 'exit').mockImplementation((code) => {
             throw new Error(`process.exit(${code}) called`);
         });
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        vi.restoreAllMocks();
     });
 
     it('suggests root commands and options', async () => {

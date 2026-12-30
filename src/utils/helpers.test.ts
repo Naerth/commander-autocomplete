@@ -1,13 +1,14 @@
+import type { Mock } from 'vitest';
 import os from 'os';
 import fs from 'fs';
 import { getAutocompleteFile, getCompletionBlock, getBashrcFile, getAutocompleteDir, backupBashRc, validateBinName } from './helpers.js';
 
-jest.mock('fs');
-jest.mock('os');
+vi.mock('fs');
+vi.mock('os');
 
-const mockDateNow = jest.spyOn(Date, 'now').mockImplementation(() => 1234567890);
-const mockFsCopyFileSync = fs.copyFileSync as jest.Mock;
-const mockHomedir = os.homedir as jest.Mock;
+const mockDateNow = vi.spyOn(Date, 'now').mockImplementation(() => 1234567890);
+const mockFsCopyFileSync = fs.copyFileSync as Mock;
+const mockHomedir = os.homedir as Mock;
 
 describe('helpers', () => {
     beforeEach(() => {

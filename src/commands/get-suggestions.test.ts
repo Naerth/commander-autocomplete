@@ -4,7 +4,7 @@ describe('getSuggestions', () => {
    
     const mockCommand = (completeReturn?: string[] | Promise<string[]>) => ({
         complete: completeReturn
-            ? jest.fn().mockImplementation(() => Promise.resolve(completeReturn))
+            ? vi.fn().mockImplementation(() => Promise.resolve(completeReturn))
             : undefined
     }) as any;
 

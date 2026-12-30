@@ -16,7 +16,7 @@
         "types": [
             "bun",
             "node",
-            "jest"
+            "vitest/globals"
         ]
     },
     "include": [
